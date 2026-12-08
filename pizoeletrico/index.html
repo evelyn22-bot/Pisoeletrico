@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ONDA — Visão Geral</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0e1008; --surface:#181b10; --surface-2:#20240f; --line:#33362290;
+    --amber:#58f23d; --amber-dim:#8a5f22; --cyan:#5fe1d6; --text:#edead9; --muted:#8c8f76;
+    --radius-s:2px; --radius-m:4px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--text); font-family:'IBM Plex Sans', sans-serif; line-height:1.5; -webkit-font-smoothing:antialiased;}
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  a{color:inherit; text-decoration:none;}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 32px;}
+  
+  /* NAV */
+  header.nav{position:sticky; top:0; z-index:50; background:rgba(14,16,8,0.92); backdrop-filter:blur(6px); border-bottom:1px solid var(--line);}
+  .nav-inner{display:flex; align-items:center; justify-content:space-between; padding:18px 32px; max-width:1180px; margin:0 auto;}
+  .brand{display:flex; align-items:center; gap:10px; font-weight:700; font-size:1.05rem; letter-spacing:0.02em;}
+  .brand-mark{width:22px; height:22px; border-radius:50%; border:2px solid var(--amber); position:relative;}
+  .brand-mark::after{content:''; position:absolute; inset:5px; background:var(--amber); border-radius:50%; animation:pulseDot 2.4s ease-in-out infinite;}
+  @keyframes pulseDot{ 0%,100%{opacity:1; transform:scale(1);} 50%{opacity:0.4; transform:scale(0.7);} }
+  nav.links{display:flex; gap:28px; font-size:0.92rem; color:var(--muted);}
+  nav.links a{transition:color .15s;}
+  nav.links a:hover, nav.links a.active{color:var(--text);}
+  nav.links a.active{border-bottom:1px solid var(--cyan); padding-bottom:2px;}
+  .status-pill{display:flex; align-items:center; gap:8px; font-family:'IBM Plex Mono', monospace; font-size:0.75rem; color:var(--amber); border:1px solid var(--amber-dim); padding:6px 12px; border-radius:20px;}
+  .status-pill .dot{width:6px; height:6px; border-radius:50%; background:var(--amber); animation:pulseDot 2.4s ease-in-out infinite;}
+  @media (max-width:820px){ nav.links{display:none;} }
+
+  /* HERO */
+  .hero{padding:72px 0 56px; border-bottom:1px solid var(--line);}
+  .hero-grid{display:grid; grid-template-columns:1.05fr 0.95fr; gap:56px; align-items:center;}
+  .eyebrow{font-family:'IBM Plex Mono', monospace; font-size:0.78rem; color:var(--cyan); margin-bottom:18px;}
+  h1{font-size:clamp(2.2rem, 4.2vw, 3.4rem); font-weight:600; line-height:1.08; letter-spacing:-0.01em; max-width:12ch; margin-bottom:22px;}
+  .hero p.lead{color:var(--muted); font-size:1.05rem; max-width:44ch; margin-bottom:34px;}
+  .hero-actions{display:flex; gap:14px; margin-bottom:44px; flex-wrap:wrap;}
+  .btn{font-size:0.92rem; font-weight:600; padding:13px 22px; border-radius:var(--radius-s); cursor:pointer; border:none; display:inline-block; transition:transform .12s ease, background .15s ease;}
+  .btn-primary{background:var(--amber); color:#151607;}
+  .btn-primary:hover{transform:translateY(-1px); background:#ffb852;}
+  .btn-ghost{background:transparent; color:var(--text); border:1px solid var(--line);}
+  .btn-ghost:hover{border-color:var(--muted);}
+  
+  .counter-block{border-top:1px solid var(--line); padding-top:20px; display:flex; gap:36px; flex-wrap:wrap;}
+  .counter-label{font-family:'IBM Plex Mono', monospace; font-size:0.72rem; color:var(--muted); margin-bottom:6px; text-transform:lowercase;}
+  .counter-value{font-family:'IBM Plex Mono', monospace; font-size:1.7rem; font-weight:600; color:var(--amber);}
+  .counter-value .unit{font-size:1rem; color:var(--muted); margin-left:4px;}
+
+  /* TILE VISUAL */
+  .floor-visual{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m); padding:22px;}
+  .floor-visual-head{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:16px; font-family:'IBM Plex Mono', monospace; font-size:0.72rem; color:var(--muted);}
+  .tile-grid{display:grid; grid-template-columns:repeat(8, 1fr); gap:5px;}
+  .tile{aspect-ratio:1; background:var(--surface-2); border-radius:2px; transition:background .35s ease, box-shadow .35s ease;}
+  .tile.active{background:var(--amber); box-shadow:0 0 14px 1px rgba(242,166,61,0.55);}
+  @media (max-width:900px){ .hero-grid{grid-template-columns:1fr;} }
+
+  /* STAT STRIP */
+  .stats{padding:44px 0; border-bottom:1px solid var(--line);}
+  .stats-grid{display:grid; grid-template-columns:repeat(4, 1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:var(--radius-m); overflow:hidden;}
+  .stat-cell{background:var(--bg); padding:22px 24px;}
+  .stat-num{font-family:'IBM Plex Mono', monospace; font-size:1.6rem; font-weight:600;}
+  .stat-num.amber{color:var(--amber);}
+  .stat-num.cyan{color:var(--cyan);}
+  .stat-cap{color:var(--muted); font-size:0.82rem; margin-top:6px;}
+  @media (max-width:820px){ .stats-grid{grid-template-columns:repeat(2,1fr);} }
+
+  /* FOOTER */
+  footer{padding:48px 0 40px;}
+  .footer-bottom{border-top:1px solid var(--line); padding-top:20px; display:flex; justify-content:space-between; font-size:0.78rem; color:var(--muted); font-family:'IBM Plex Mono', monospace; flex-wrap:wrap; gap:10px;}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <div class="brand"><span class="brand-mark"></span>ONDA</div>
+    <nav class="links">
+      <a href="index.html" class="active">Visão geral</a>
+      <a href="mapa.html">Mapa de zonas</a>
+      <a href="historico.html">Histórico</a>
+      <a href="eventos.html">Eventos</a>
+    </nav>
+    <div class="status-pill"><span class="dot"></span>Sistema ativo</div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">MONITORAMENTO DE PISOS CINÉTICOS</div>
+      <h1>Cada passo dado vira energia registrada.</h1>
+      <p class="lead">Acompanhe em tempo real a energia gerada pelos módulos piezoelétricos instalados no seu espaço — por piso, por zona e por hora do dia.</p>
+      <div class="hero-actions">
+        <a href="mapa.html" class="btn btn-primary">Ver mapa de zonas</a>
+        <a href="historico.html" class="btn btn-ghost">Ver histórico de gráficos</a>
+      </div>
+      <div class="counter-block">
+        <div>
+          <div class="counter-label">energia gerada hoje</div>
+          <div class="counter-value" id="energiaHoje">428,6<span class="unit">kWh</span></div>
+        </div>
+        <div>
+          <div class="counter-label">passos registrados</div>
+          <div class="counter-value" id="passosHoje" style="color:var(--cyan)">18.204<span class="unit"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="floor-visual">
+      <div class="floor-visual-head">
+        <span>PISO — PRAÇA CENTRAL</span>
+        <span id="tileActiveCount">0 módulos ativos</span>
+      </div>
+      <div class="tile-grid" id="heroGrid"></div>
+    </div>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="wrap">
+    <div class="stats-grid">
+      <div class="stat-cell">
+        <div class="stat-num amber">3,82 J</div>
+        <div class="stat-cap">energia média por passo</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-num cyan">34,1%</div>
+        <div class="stat-cap">eficiência de conversão</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-num">312</div>
+        <div class="stat-cap">módulos instalados</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-num">4 de 312</div>
+        <div class="stat-cap">módulos em manutenção</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-bottom">
+      <span>© 2026 ONDA · Monitoramento de pisos cinéticos</span>
+      <span id="clockFooter"></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+function fmt(n, dec){ return n.toLocaleString('pt-BR', {minimumFractionDigits:dec, maximumFractionDigits:dec}); }
+function fmtInt(n){ return Math.round(n).toLocaleString('pt-BR'); }
+
+let energiaHoje = 428.6;
+let passosHoje = 18204;
+
+const heroGrid = document.getElementById('heroGrid');
+for(let i=0; i<40; i++){
+  const t = document.createElement('div');
+  t.className = 'tile';
+  heroGrid.appendChild(t);
+}
+const heroTiles = [...heroGrid.children];
+let activeCount = 0;
+const activeCountEl = document.getElementById('tileActiveCount');
+
+function stepTile(tile){
+  if(tile.classList.contains('active')) return;
+  tile.classList.add('active');
+  activeCount++;
+  activeCountEl.textContent = activeCount + ' módulo' + (activeCount===1?'':'s') + ' ativo' + (activeCount===1?'':'s');
+  setTimeout(()=>{
+    tile.classList.remove('active');
+    activeCount = Math.max(0, activeCount-1);
+    activeCountEl.textContent = activeCount + ' módulo' + (activeCount===1?'':'s') + ' ativo' + (activeCount===1?'':'s');
+  }, 480 + Math.random()*300);
+
+  energiaHoje += 0.01;
+  passosHoje += 1;
+  document.getElementById('energiaHoje').innerHTML = fmt(energiaHoje,1) + '<span class="unit">kWh</span>';
+  document.getElementById('passosHoje').innerHTML = fmtInt(passosHoje) + '<span class="unit"></span>';
+}
+
+function heroLoop(){
+  const idx = Math.floor(Math.random()*heroTiles.length);
+  stepTile(heroTiles[idx]);
+  setTimeout(heroLoop, 260 + Math.random()*420);
+}
+heroLoop();
+
+function tickClock(){
+  document.getElementById('clockFooter').textContent = 'última sincronização · ' + new Date().toLocaleTimeString('pt-BR');
+}
+tickClock();
+setInterval(tickClock, 1000);
+</script>
+</body>
+</html>

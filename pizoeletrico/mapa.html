@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ONDA — Eventos e Alertas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0e1008; --surface:#181b10; --line:#33362290;
+    --amber:#58f23d; --amber-dim:#8a5f22; --cyan:#5fe1d6; --text:#edead9; --muted:#8c8f76;
+    --radius-m:4px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--text); font-family:'IBM Plex Sans', sans-serif; line-height:1.5;}
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  a{color:inherit; text-decoration:none;}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 32px;}
+  
+  header.nav{position:sticky; top:0; z-index:50; background:rgba(14,16,8,0.92); backdrop-filter:blur(6px); border-bottom:1px solid var(--line);}
+  .nav-inner{display:flex; align-items:center; justify-content:space-between; padding:18px 32px; max-width:1180px; margin:0 auto;}
+  .brand{display:flex; align-items:center; gap:10px; font-weight:700; font-size:1.05rem;}
+  .brand-mark{width:22px; height:22px; border-radius:50%; border:2px solid var(--amber); position:relative;}
+  nav.links{display:flex; gap:28px; font-size:0.92rem; color:var(--muted);}
+  nav.links a:hover, nav.links a.active{color:var(--text);}
+  nav.links a.active{border-bottom:1px solid var(--cyan); padding-bottom:2px;}
+  .status-pill{display:flex; align-items:center; gap:8px; font-family:'IBM Plex Mono', monospace; font-size:0.75rem; color:var(--amber); border:1px solid var(--amber-dim); padding:6px 12px; border-radius:20px;}
+  .status-pill .dot{width:6px; height:6px; border-radius:50%; background:var(--amber);}
+
+  .section{padding:64px 0;}
+  .section-head{margin-bottom:32px;}
+  .section-head h2{font-size:1.8rem; font-weight:600; margin-bottom:8px;}
+  .section-head p{color:var(--muted); font-size:0.95rem; max-width:46ch;}
+
+  table{width:100%; border-collapse:collapse; font-size:0.88rem; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m); overflow:hidden;}
+  thead th{text-align:left; font-family:'IBM Plex Mono', monospace; font-size:0.72rem; color:var(--muted); font-weight:400; padding:14px; border-bottom:1px solid var(--line); background:#14170d;}
+  tbody td{padding:14px; border-bottom:1px solid var(--line);}
+  tbody tr:hover{background:#1e2214;}
+  .dot-status{width:7px; height:7px; border-radius:50%; display:inline-block; margin-right:8px;}
+  .dot-ok{background:var(--amber);}
+  .dot-warn{background:#e2836b;}
+  .table-scroll{overflow-x:auto;}
+
+  footer{padding:48px 0 40px; border-top:1px solid var(--line); margin-top:60px;}
+  .footer-bottom{display:flex; justify-content:space-between; font-size:0.78rem; color:var(--muted); font-family:'IBM Plex Mono', monospace;}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <div class="brand"><span class="brand-mark"></span>ONDA</div>
+    <nav class="links">
+      <a href="index.html">Visão geral</a>
+      <a href="mapa.html">Mapa de zonas</a>
+      <a href="historico.html">Histórico</a>
+      <a href="eventos.html" class="active">Eventos</a>
+    </nav>
+    <div class="status-pill"><span class="dot"></span>Sistema ativo</div>
+  </div>
+</header>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Eventos recentes</h2>
+      <p>Registro completo dos últimos eventos e alertas detectados pelos sensores nos pisos.</p>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Zona</th><th>Módulo</th><th>Evento</th><th>Horário</th><th>Status</th></tr>
+        </thead>
+        <tbody id="eventsBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-bottom">
+      <span>© 2026 ONDA · Monitoramento de pisos cinéticos</span>
+      <span id="clockFooter"></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+const events = [
+  {zona:'INOVE', modulo:'PC-041', evento:'Pico de energia detectado', hora:'há 3 min', status:'ok'},
+  {zona:'COWORKING', modulo:'PL2-009', evento:'Sensor fora de faixa de leitura', hora:'há 12 min', status:'warn'},
+  {zona:'AUDITÓRIO', modulo:'CA-018', evento:'Calibração automática concluída', hora:'há 27 min', status:'ok'},
+  {zona:'BIBLIOTECA', modulo:'RP-004', evento:'Módulo reconectado à rede', hora:'há 41 min', status:'ok'},
+  {zona:'E-SPORTS', modulo:'PL2-014', evento:'Manutenção agendada', hora:'há 1h 10min', status:'warn'},
+  {zona:'INFORMÁTICA', modulo:'PC-052', evento:'Limiar de vibração excedido', hora:'há 2h', status:'ok'},
+  {zona:'ELETRÔNICA', modulo:'AL-003', evento:'Reinicialização remota do nó', hora:'há 3h 15min', status:'ok'},
+  {zona:'CRIATIVO', modulo:'PN-012', evento:'Flutuação de tensão nominal', hora:'há 4h', status:'warn'}
+];
+const eventsBody = document.getElementById('eventsBody');
+
+events.forEach(ev=>{
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td>${ev.zona}</td>
+    <td class="mono">${ev.modulo}</td>
+    <td>${ev.evento}</td>
+    <td class="mono" style="color:var(--muted)">${ev.hora}</td>
+    <td><span class="dot-status ${ev.status==='ok'?'dot-ok':'dot-warn'}"></span>${ev.status==='ok'?'Normal':'Atenção'}</td>
+  `;
+  eventsBody.appendChild(tr);
+});
+
+function tickClock(){
+  document.getElementById('clockFooter').textContent = 'última sincronização · ' + new Date().toLocaleTimeString('pt-BR');
+}
+tickClock();
+setInterval(tickClock, 1000);
+</script>
+</body>
+</html>

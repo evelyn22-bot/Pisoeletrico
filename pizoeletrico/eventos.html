@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ONDA — Histórico de Geração</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0e1008; --surface:#181b10; --surface-2:#20240f; --line:#33362290;
+    --amber:#58f23d; --amber-dim:#8a5f22; --cyan:#5fe1d6; --text:#edead9; --muted:#8c8f76;
+    --radius-m:4px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--text); font-family:'IBM Plex Sans', sans-serif; line-height:1.5;}
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  a{color:inherit; text-decoration:none;}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 32px;}
+  
+  header.nav{position:sticky; top:0; z-index:50; background:rgba(14,16,8,0.92); backdrop-filter:blur(6px); border-bottom:1px solid var(--line);}
+  .nav-inner{display:flex; align-items:center; justify-content:space-between; padding:18px 32px; max-width:1180px; margin:0 auto;}
+  .brand{display:flex; align-items:center; gap:10px; font-weight:700; font-size:1.05rem;}
+  .brand-mark{width:22px; height:22px; border-radius:50%; border:2px solid var(--amber); position:relative;}
+  nav.links{display:flex; gap:28px; font-size:0.92rem; color:var(--muted);}
+  nav.links a:hover, nav.links a.active{color:var(--text);}
+  nav.links a.active{border-bottom:1px solid var(--cyan); padding-bottom:2px;}
+  .status-pill{display:flex; align-items:center; gap:8px; font-family:'IBM Plex Mono', monospace; font-size:0.75rem; color:var(--amber); border:1px solid var(--amber-dim); padding:6px 12px; border-radius:20px;}
+  .status-pill .dot{width:6px; height:6px; border-radius:50%; background:var(--amber);}
+
+  .section{padding:64px 0;}
+  .section-head{display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:32px; gap:20px; flex-wrap:wrap;}
+  .section-head h2{font-size:1.8rem; font-weight:600; margin-bottom:8px;}
+  .section-head p{color:var(--muted); font-size:0.95rem; max-width:46ch;}
+
+  .chart-toggle{display:flex; gap:8px;}
+  .chart-toggle button{
+    font-family:'IBM Plex Mono', monospace; font-size:0.72rem;
+    background:transparent; border:1px solid var(--line); color:var(--muted);
+    padding:6px 12px; border-radius:14px; cursor:pointer; transition:.15s;
+  }
+  .chart-toggle button.active{color:var(--bg); background:var(--cyan); border-color:var(--cyan);}
+
+  .chart-panel{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-m); padding:26px;}
+  .chart-svg{width:100%; height:320px; margin-top:18px;}
+  .chart-footer{display:flex; justify-content:space-between; margin-top:10px; font-family:'IBM Plex Mono', monospace; font-size:0.7rem; color:var(--muted);}
+
+  footer{padding:48px 0 40px; border-top:1px solid var(--line); margin-top:60px;}
+  .footer-bottom{display:flex; justify-content:space-between; font-size:0.78rem; color:var(--muted); font-family:'IBM Plex Mono', monospace;}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <div class="brand"><span class="brand-mark"></span>ONDA</div>
+    <nav class="links">
+      <a href="index.html">Visão geral</a>
+      <a href="mapa.html">Mapa de zonas</a>
+      <a href="historico.html" class="active">Histórico</a>
+      <a href="eventos.html">Eventos</a>
+    </nav>
+    <div class="status-pill"><span class="dot"></span>Sistema ativo</div>
+  </div>
+</header>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <h2>Geração de energia</h2>
+        <p>Série temporal detalhada da geração de todos os pisos monitorados.</p>
+      </div>
+      <div class="chart-toggle" id="chartToggle">
+        <button data-range="24h" class="active">24h</button>
+        <button data-range="7d">7 dias</button>
+        <button data-range="30d">30 dias</button>
+      </div>
+    </div>
+    <div class="chart-panel">
+      <svg class="chart-svg" id="chartSvg" viewBox="0 0 800 320" preserveAspectRatio="none"></svg>
+      <div class="chart-footer">
+        <span id="chartStart">00:00</span>
+        <span id="chartEnd">agora</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-bottom">
+      <span>© 2026 ONDA · Monitoramento de pisos cinéticos</span>
+      <span id="clockFooter"></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+const chartSvg = document.getElementById('chartSvg');
+const chartStart = document.getElementById('chartStart');
+const chartEnd = document.getElementById('chartEnd');
+const ranges = {
+  '24h': {points:24, labelStart:'00:00', labelEnd:'agora', base:14, wave:9, noise:3},
+  '7d':  {points:7,  labelStart:'seg',   labelEnd:'hoje',  base:220, wave:60, noise:20},
+  '30d': {points:30, labelStart:'dia 1', labelEnd:'hoje',  base:230, wave:70, noise:35},
+};
+
+function drawChart(rangeKey){
+  const cfg = ranges[rangeKey];
+  const w = 800, h = 320, pad = 20;
+  const pts = [];
+  for(let i=0; i<cfg.points; i++){
+    const x = pad + (i / (cfg.points - 1)) * (w - (pad * 2));
+    const wave = Math.sin((i / cfg.points) * Math.PI * 2.4) * cfg.wave;
+    const noise = (Math.sin(i * 12.9898) * 43758.5453 % 1) * cfg.noise;
+    const y = h - pad - Math.max(10, cfg.base + wave + noise);
+    pts.push([x, Math.min(h - pad, Math.max(pad, y))]);
+  }
+  const linePath = pts.map((p,i)=> (i===0?'M':'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+  const areaPath = linePath + ` L${pts[pts.length-1][0].toFixed(1)},${h-pad} L${pts[0][0].toFixed(1)},${h-pad} Z`;
+
+  chartSvg.innerHTML = `
+    <defs>
+      <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#5fe1d6" stop-opacity="0.35"/>
+        <stop offset="100%" stop-color="#5fe1d6" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    ${[0.25,0.5,0.75].map(f=>`<line x1="20" x2="780" y1="${320*f}" y2="${320*f}" stroke="#33362250" stroke-width="1"/>`).join('')}
+    <path d="${areaPath}" fill="url(#areaFill)" stroke="none"/>
+    <path d="${linePath}" fill="none" stroke="#5fe1d6" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    ${pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="#0e1008" stroke="#5fe1d6" stroke-width="1.8"/>`).join('')}
+  `;
+  chartStart.textContent = cfg.labelStart;
+  chartEnd.textContent = cfg.labelEnd;
+}
+drawChart('24h');
+
+document.getElementById('chartToggle').addEventListener('click', (e)=>{
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  [...document.getElementById('chartToggle').children].forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  drawChart(btn.dataset.range);
+});
+
+function tickClock(){
+  document.getElementById('clockFooter').textContent = 'última sincronização · ' + new Date().toLocaleTimeString('pt-BR');
+}
+tickClock();
+setInterval(tickClock, 1000);
+</script>
+</body>
+</html>
